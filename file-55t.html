@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Spark - Premium Photo Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --primary-dark: #0052d4;
+            --primary-light: #4d94ff;
+            --secondary: #00d4ff;
+            --accent: #ff3366;
+            --dark: #1a1a2e;
+            --dark-light: #2a2a3e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --border-radius: 12px;
+            --shadow: 0 8px 30px rgba(0, 102, 255, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #1a1a2e, #16213e);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 100%;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 102, 255, 0.3);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: var(--secondary);
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.7);
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #ff1a53);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 51, 102, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(42, 42, 62, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-title i {
+            font-size: 1.2rem;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--light);
+        }
+
+        .tool-btn:hover {
+            background: rgba(0, 102, 255, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .tool-btn.active {
+            background: rgba(0, 102, 255, 0.3);
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 102, 255, 0.2);
+        }
+
+        .tool-btn i {
+            font-size: 1.4rem;
+            color: var(--primary-light);
+        }
+
+        .tool-btn span {
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .slider-container {
+            margin-top: 1rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 102, 255, 0.8);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+        }
+
+        .filter-preview {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .filter-preview:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .filter-preview.active {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        .filter-name {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .canvas-container {
+            flex: 1;
+            background: rgba(26, 26, 46, 0.7);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        #main-canvas {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+        }
+
+        .canvas-placeholder {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .canvas-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        .canvas-placeholder h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .canvas-placeholder p {
+            font-size: 1rem;
+            max-width: 400px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .canvas-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(42, 42, 62, 0.9);
+            border-radius: 10px;
+            padding: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(0, 102, 255, 0.3);
+            border-color: var(--primary);
+        }
+
+        .zoom-value {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Layers Panel */
+        .layers-panel {
+            width: 300px;
+            background: rgba(42, 42, 62, 0.8);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .layer-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .layer-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .layer-item.active {
+            border-color: var(--primary);
+            background: rgba(0, 102, 255, 0.15);
+        }
+
+        .layer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .layer-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: rgba(0, 102, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-light);
+        }
+
+        .layer-name {
+            font-weight: 500;
+        }
+
+        .layer-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .layer-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .layer-btn:hover {
+            background: rgba(0, 102, 255, 0.3);
+        }
+
+        .add-layer-btn {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 102, 255, 0.1);
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            color: var(--primary-light);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-layer-btn:hover {
+            background: rgba(0, 102, 255, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 1rem 2rem;
+            background: rgba(26, 26, 46, 0.9);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-light), #1a1a2e);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(0, 102, 255, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--light);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .layers-panel {
+                width: 250px;
+            }
+            .sidebar {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .sidebar, .layers-panel {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+            }
+            .sidebar {
+                order: 2;
+            }
+            .layers-panel {
+                order: 3;
+            }
+            .canvas-area {
+                order: 1;
+            }
+            .tool-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .tool-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .canvas-controls {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .tool-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .zoom-controls {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="logo-text">BLUE SPARK</div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="export-btn">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button class="btn btn-primary" id="save-btn">
+                    <i class="fas fa-save"></i> Save Project
+                </button>
+                <button class="btn btn-accent" id="premium-btn">
+                    <i class="fas fa-crown"></i> Premium
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">
+                        <i class="fas fa-cloud-upload-alt"></i> Import
+                    </div>
+                    <div class="tool-grid">
+                        <button class="tool-btn" id="upload-btn">
+                            <i class="fas fa-file-upload"></i>
+                            <span>Upload Image</span>
+                        </button>
+                        <button class="tool-btn" id="camera-btn">
+                            <i class="fas fa-camera"></i>
+                            <span>Take Photo</span>
+                        </button>
+                        <button class="tool-btn" id="sample-btn">
+                            <i class="fas fa-images"></i>
+                            <span>Samples</span>
+                        </button>
+                        <button class="tool-btn" id="url-btn">
+                            <i class="fas fa-link"></i>
+                            <span>From URL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">
+                        <i class="fas fa-sliders-h"></i> Adjustments
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Brightness</span>
+                            <span id="brightness-value">100%</span>
+                        </div>
+                        <input type="range" min="0" max="200" value="100" class="slider" id="brightness-slider">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Contrast</span>
+                            <span id="contrast-value">100%</span>
+                        </div>
+                        <input type="range" min="0" max="200" value="100" class="slider" id="contrast-slider">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Saturation</span>
+                            <span id="saturation-value">100%</span>
+                        </div>
+                        <input type="range" min="0" max="200" value="100" class="slider" id="saturation-slider">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Temperature</span>
+                            <span id="temp-value">0</span>
+                        </div>
+                        <input type="range" min="-100" max="100" value="0" class="slider" id="temp-slider">
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">
+                        <i class="fas fa-magic"></i> Filters
+                    </div>
+                    <div class="filter-grid">
+                        <div class="filter-preview" data-filter="none">
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,#666,#999,#ccc)"></div>
+                            <div class="filter-name">None</div>
+                        </div>
+                        <div class="filter-preview" data-filter="vintage">
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,#8B6B4D,#A68A6D,#C4A87D)"></div>
+                            <div class="filter-name">Vintage</div>
+                        </div>
+                        <div class="filter-preview" data-filter="dramatic">
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)"></div>
+                            <div class="filter-name">Dramatic</div>
+                        </div>
+                        <div class="filter-preview" data-filter="warm">
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,#FF9A3D,#FF6B6B,#FF8E53)"></div>
+                            <div class="filter-name">Warm</div>
+                        </div>
+                        <div class="filter-preview" data-filter="cool">
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,#4A90E2,#50C9C3,#6AECFF)"></div>
+                            <div class="filter-name">Cool</div>
+                        </div>
+                        <div class="filter-preview" data-filter="blackwhite">
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,#333,#666,#999)"></div>
+                            <div class="filter-name">B&W</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">
+                        <i class="fas fa-paint-brush"></i> Tools
+                    </div>
+                    <div class="tool-grid">
+                        <button class="tool-btn active" id="crop-tool">
+                            <i class="fas fa-crop"></i>
+                            <span>Crop</span>
+                        </button>
+                        <button class="tool-btn" id="rotate-tool">
+                            <i class="fas fa-redo"></i>
+                            <span>Rotate</span>
+                        </button>
+                        <button class="tool-btn" id="text-tool">
+                            <i class="fas fa-font"></i>
+                            <span>Text</span>
+                        </button>
+                        <button class="tool-btn" id="draw-tool">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span>Draw</span>
+                        </button>
+                        <button class="tool-btn" id="shape-tool">
+                            <i class="fas fa-shapes"></i>
+                            <span>Shapes</span>
+                        </button>
+                        <button class="tool-btn" id="erase-tool">
+                            <i class="fas fa-eraser"></i>
+                            <span>Erase</span>
+                        </button>
+                        <button class="tool-btn" id="blur-tool">
+                            <i class="fas fa-eye-dropper"></i>
+                            <span>Blur</span>
+                        </button>
+                        <button class="tool-btn" id="heal-tool">
+                            <i class="fas fa-band-aid"></i>
+                            <span>Heal</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Canvas Area -->
+            <section class="canvas-area">
+                <div class="canvas-container">
+                    <div class="canvas-placeholder" id="canvas-placeholder">
+                        <i class="fas fa-image"></i>
+                        <h3>Welcome to Blue Spark</h3>
+                        <p>Upload an image or choose a sample to start editing with premium tools</p>
+                        <div class="canvas-controls">
+                            <button class="btn btn-primary" id="upload-main-btn">
+                                <i class="fas fa-upload"></i> Upload Image
+                            </button>
+                            <button class="btn btn-secondary" id="try-sample-btn">
+                                <i class="fas fa-magic"></i> Try Sample
+                            </button>
+                        </div>
+                    </div>
+                    <canvas id="main-canvas" style="display:none;"></canvas>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" id="zoom-in">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="zoom-btn" id="zoom-out">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="zoom-btn" id="zoom-reset">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </button>
+                    <div class="zoom-value" id="zoom-value">100%</div>
+                </div>
+            </section>
+
+            <!-- Layers Panel -->
+            <aside class="layers-panel">
+                <div class="sidebar-title">
+                    <i class="fas fa-layer-group"></i> Layers
+                </div>
+                <div id="layers-container">
+                    <div class="layer-item active">
+                        <div class="layer-info">
+                            <div class="layer-icon">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            <div class="layer-name">Background</div>
+                        </div>
+                        <div class="layer-controls">
+                            <button class="layer-btn" title="Visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="layer-btn" title="Lock">
+                                <i class="fas fa-lock"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button class="add-layer-btn" id="add-layer-btn">
+                    <i class="fas fa-plus"></i> Add New Layer
+                </button>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="status-bar">
+                <div class="status-item">
+                    <i class="fas fa-image"></i>
+                    <span>Image: <span id="image-dimensions">No image</span></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-memory"></i>
+                    <span>Memory: <span id="memory-usage">0 MB</span></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-history"></i>
+                    <span>History: <span id="history-steps">0 steps</span></span>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Blue Spark - Premium Photo Editor
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Upload Image</h3>
+                <button class="close-modal" id="close-upload-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="image-file">Choose image file</label>
+                    <input type="file" id="image-file" accept="image/*">
+                </div>
+                <p style="text-align:center;margin:1rem 0;color:var(--gray);">or</p>
+                <div class="input-group">
+                    <label for="image-url">Image URL</label>
+                    <input type="text" id="image-url" placeholder="https://example.com/image.jpg">
+                </div>
+            </div>
+            <div style="display:flex;gap:1rem;">
+                <button class="btn btn-secondary" style="flex:1;" id="cancel-upload">Cancel</button>
+                <button class="btn btn-primary" style="flex:1;" id="confirm-upload">Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="text-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Text</h3>
+                <button class="close-modal" id="close-text-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="text-content">Text Content</label>
+                    <input type="text" id="text-content" placeholder="Enter your text here" value="Blue Spark">
+                </div>
+                <div class="input-group">
+                    <label for="text-font">Font</label>
+                    <select id="text-font">
+                        <option value="Arial">Arial</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Courier New">Courier New</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Verdana">Verdana</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="text-size">Size (px)</label>
+                    <input type="range" id="text-size" min="10" max="200" value="48">
+                </div>
+                <div class="input-group">
+                    <label for="text-color">Color</label>
+                    <input type="color" id="text-color" value="#0066ff">
+                </div>
+            </div>
+            <div style="display:flex;gap:1rem;">
+                <button class="btn btn-secondary" style="flex:1;" id="cancel-text">Cancel</button>
+                <button class="btn btn-primary" style="flex:1;" id="confirm-text">Add Text</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Main application state
+        let canvas, context;
+        let currentImage = null;
+        let zoomLevel = 1;
+        let activeTool = 'crop';
+        let history = [];
+        let currentHistoryIndex = -1;
+        let layers = [];
+        let activeFilter = 'none';
+
+        // DOM elements
+        const mainCanvas = document.getElementById('main-canvas');
+        const canvasPlaceholder = document.getElementById('canvas-placeholder');
+        const uploadModal = document.getElementById('upload-modal');
+        const textModal = document.getElementById('text-modal');
+        const brightnessSlider = document.getElementById('brightness-slider');
+        const contrastSlider = document.getElementById('contrast-slider');
+        const saturationSlider = document.getElementById('saturation-slider');
+        const tempSlider = document.getElementById('temp-slider');
+        const brightnessValue = document.getElementById('brightness-value');
+        const contrastValue = document.getElementById('contrast-value');
+        const saturationValue = document.getElementById('saturation-value');
+        const tempValue = document.getElementById('temp-value');
+        const zoomValue = document.getElementById('zoom-value');
+        const zoomInBtn = document.getElementById('zoom-in');
+        const zoomOutBtn = document.getElementById('zoom-out');
+        const zoomResetBtn = document.getElementById('zoom-reset');
+        const imageDimensions = document.getElementById('image-dimensions');
+        const historySteps = document.getElementById('history-steps');
+        const memoryUsage = document.getElementById('memory-usage');
+        const filterPreviews = document.querySelectorAll('.filter-preview');
+        const toolButtons = document.querySelectorAll('.tool-btn');
+        const uploadMainBtn = document.getElementById('upload-main-btn');
+        const trySampleBtn = document.getElementById('try-sample-btn');
+        const exportBtn = document.getElementById('export-btn');
+
+        // Initialize Fabric.js canvas
+        function initCanvas() {
+            canvas = new fabric.Canvas('main-canvas', {
+                backgroundColor: 'transparent',
+                selection: false,
+                preserveObjectStacking: true
+            });
+
+            canvas.setWidth(800);
+            canvas.setHeight(600);
+            
+            // Add canvas event listeners
+            canvas.on('object:added', saveToHistory);
+            canvas.on('object:modified', saveToHistory);
+            canvas.on('object:removed', saveToHistory);
+            
+            updateMemoryUsage();
+        }
+
+        // Load image to canvas
+        function loadImage(src) {
+            fabric.Image.fromURL(src, function(img) {
+                // Clear canvas first
+                canvas.clear();
+                
+                // Scale image to fit canvas
+                const canvasWidth = canvas.getWidth();
+                const canvasHeight = canvas.getHeight();
+                const imgRatio = img.width / img.height;
+                const canvasRatio = canvasWidth / canvasHeight;
+                
+                let scaleFactor;
+                if (imgRatio > canvasRatio) {
+                    scaleFactor = canvasWidth / img.width;
+                } else {
+                    scaleFactor = canvasHeight / img.height;
+                }
+                
+                img.scale(scaleFactor);
+                img.set({
+                    left: canvasWidth / 2,
+                    top: canvasHeight / 2,
+                    originX: 'center',
+                    originY: 'center'
+                });
+                
+                canvas.add(img);
+                canvas.setActiveObject(img);
+                currentImage = img;
+                
+                // Show canvas, hide placeholder
+                mainCanvas.style.display = 'block';
+                canvasPlaceholder.style.display = 'none';
+                
+                // Update UI
+                imageDimensions.textContent = `${img.width * scaleFactor | 0} × ${img.height * scaleFactor | 0}`;
+                
+                // Save initial state to history
+                saveToHistory();
+                
+                // Apply current filter
+                applyFilter(activeFilter);
+            });
+        }
+
+        // Save current state to history
+        function saveToHistory() {
+            const json = JSON.stringify(canvas.toJSON());
+            
+            // If we're not at the end of history, remove future states
+            if (currentHistoryIndex < history.length - 1) {
+                history = history.slice(0, currentHistoryIndex + 1);
+            }
+            
+            history.push(json);
+            currentHistoryIndex = history.length - 1;
+            
+            // Update UI
+            historySteps.textContent = `${history.length} steps`;
+            
+            // Update memory usage
+            updateMemoryUsage();
+        }
+
+        // Undo last action
+        function undo() {
+            if (currentHistoryIndex > 0) {
+                currentHistoryIndex--;
+                canvas.loadFromJSON(history[currentHistoryIndex], function() {
+                    canvas.renderAll();
+                    updateMemoryUsage();
+                    historySteps.textContent = `${history.length} steps (undo available)`;
+                });
+            }
+        }
+
+        // Redo last undone action
+        function redo() {
+            if (currentHistoryIndex < history.length - 1) {
+                currentHistoryIndex++;
+                canvas.loadFromJSON(history[currentHistoryIndex], function() {
+                    canvas.renderAll();
+                    updateMemoryUsage();
+                    historySteps.textContent = `${history.length} steps`;
+                });
+            }
+        }
+
+        // Apply filter to image
+        function applyFilter(filterName) {
+            if (!currentImage) return;
+            
+            activeFilter = filterName;
+            
+            // Remove existing filters
+            currentImage.filters = [];
+            
+            switch(filterName) {
+                case 'vintage':
+                    currentImage.filters.push(
+                        new fabric.Image.filters.Sepia(),
+                        new fabric.Image.filters.Brightness({ brightness: 0.05 })
+                    );
+                    break;
+                case 'dramatic':
+                    currentImage.filters.push(
+                        new fabric.Image.filters.Contrast({ contrast: 0.3 }),
+                        new fabric.Image.filters.Brightness({ brightness: -0.1 })
+                    );
+                    break;
+                case 'warm':
+                    currentImage.filters.push(
+                        new fabric.Image.filters.BlendColor({
+                            color: '#FF9A3D',
+                            mode: 'tint',
+                            alpha: 0.2
+                        })
+                    );
+                    break;
+                case 'cool':
+                    currentImage.filters.push(
+                        new fabric.Image.filters.BlendColor({
+                            color: '#4A90E2',
+                            mode: 'tint',
+                            alpha: 0.15
+                        })
+                    );
+                    break;
+                case 'blackwhite':
+                    currentImage.filters.push(new fabric.Image.filters.Grayscale());
+                    break;
+                case 'none':
+                default:
+                    // No filter
+                    break;
+            }
+            
+            // Apply filters
+            currentImage.applyFilters();
+            canvas.renderAll();
+            saveToHistory();
+        }
+
+        // Update adjustment sliders
+        function updateAdjustments() {
+            if (!currentImage) return;
+            
+            const brightness = parseInt(brightnessSlider.value) / 100;
+            const contrast = parseInt(contrastSlider.value) / 100;
+            const saturation = parseInt(saturationSlider.value) / 100;
+            
+            // Update display values
+            brightnessValue.textContent = `${brightnessSlider.value}%`;
+            contrastValue.textContent = `${contrastSlider.value}%`;
+            saturationValue.textContent = `${saturationSlider.value}%`;
+            tempValue.textContent = tempSlider.value;
+            
+            // Remove existing adjustment filters
+            currentImage.filters = currentImage.filters.filter(f => 
+                !(f instanceof fabric.Image.filters.Brightness) &&
+                !(f instanceof fabric.Image.filters.Contrast) &&
+                !(f instanceof fabric.Image.filters.Saturation)
+            );
+            
+            // Add new adjustment filters
+            if (brightness !== 1) {
+                currentImage.filters.push(new fabric.Image.filters.Brightness({
+                    brightness: brightness - 1
+                }));
+            }
+            
+            if (contrast !== 1) {
+                currentImage.filters.push(new fabric.Image.filters.Contrast({
+                    contrast: contrast - 1
+                }));
+            }
+            
+            if (saturation !== 1) {
+                currentImage.filters.push(new fabric.Image.filters.Saturation({
+                    saturation: saturation - 1
+                }));
+            }
+            
+            // Apply temperature (simulated with tint)
+            const temp = parseInt(tempSlider.value);
+            if (temp !== 0) {
+                const color = temp > 0 ? '#FF9A3D' : '#4A90E2';
+                const alpha = Math.abs(temp) / 200;
+                currentImage.filters.push(new fabric.Image.filters.BlendColor({
+                    color: color,
+                    mode: 'tint',
+                    alpha: alpha
+                }));
+            }
+            
+            // Re-apply the active filter
+            applyFilter(activeFilter);
+            
+            canvas.renderAll();
+        }
+
+        // Update memory usage display
+        function updateMemoryUsage() {
+            const json = JSON.stringify(canvas.toJSON());
+            const sizeInMB = (new TextEncoder().encode(json).length / (1024 * 1024)).toFixed(2);
+            memoryUsage.textContent = `${sizeInMB} MB`;
+        }
+
+        // Add text to canvas
+        function addText() {
+            const content = document.getElementById('text-content').value;
+            const font = document.getElementById('text-font').value;
+            const size = parseInt(document.getElementById('text-size').value);
+            const color = document.getElementById('text-color').value;
+            
+            const text = new fabric.Text(content, {
+                left: canvas.getWidth() / 2,
+                top: canvas.getHeight() / 2,
+                fontFamily: font,
+                fontSize: size,
+                fill: color,
+                originX: 'center',
+                originY: 'center'
+            });
+            
+            canvas.add(text);
+            canvas.setActiveObject(text);
+            textModal.classList.remove('active');
+            
+            // Add layer
+            addLayer(`Text: ${content}`);
+        }
+
+        // Add new layer
+        function addLayer(name) {
+            const layerItem = document.createElement('div');
+            layerItem.className = 'layer-item';
+            layerItem.innerHTML = `
+                <div class="layer-info">
+                    <div class="layer-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div class="layer-name">${name}</div>
+                </div>
+                <div class="layer-controls">
+                    <button class="layer-btn" title="Visibility">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="layer-btn" title="Lock">
+                        <i class="fas fa-lock"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('layers-container').appendChild(layerItem);
+            layers.push(name);
+        }
+
+        // Export image
+        function exportImage() {
+            if (!currentImage) {
+                alert('Please load an image first!');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'blue-spark-edited-image.png';
+            link.href = canvas.toDataURL({
+                format: 'png',
+                quality: 1
+            });
+            link.click();
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initCanvas();
+            
+            // Upload button
+            uploadMainBtn.addEventListener('click', function() {
+                uploadModal.classList.add('active');
+            });
+            
+            // Try sample button
+            trySampleBtn.addEventListener('click', function() {
+                // Load a sample image
+                const sampleImage = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600&q=80';
+                loadImage(sampleImage);
+            });
+            
+            // Export button
+            exportBtn.addEventListener('click', exportImage);
+            
+            // Close modals
+            document.getElementById('close-upload-modal').addEventListener('click', function() {
+                uploadModal.classList.remove('active');
+            });
+            
+            document.getElementById('close-text-modal').addEventListener('click', function() {
+                textModal.classList.remove('active');
+            });
+            
+            document.getElementById('cancel-upload').addEventListener('click', function() {
+                uploadModal.classList.remove('active');
+            });
+            
+            document.getElementById('cancel-text').addEventListener('click', function() {
+                textModal.classList.remove('active');
+            });
+            
+            // Confirm upload
+            document.getElementById('confirm-upload').addEventListener('click', function() {
+                const fileInput = document.getElementById('image-file');
+                const urlInput = document.getElementById('image-url').value;
+                
+                if (fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        loadImage(e.target.result);
+                        uploadModal.classList.remove('active');
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else if (urlInput) {
+                    loadImage(urlInput);
+                    uploadModal.classList.remove('active');
+                } else {
+                    alert('Please select a file or enter a URL');
+                }
+            });
+            
+            // Confirm text
+            document.getElementById('confirm-text').addEventListener('click', addText);
+            
+            // Text tool
+            document.getElementById('text-tool').addEventListener('click', function() {
+                if (!currentImage) {
+                    alert('Please load an image first!');
+                    return;
+                }
+                textModal.classList.add('active');
+            });
+            
+            // Zoom controls
+            zoomInBtn.addEventListener('click', function() {
+                zoomLevel = Math.min(zoomLevel + 0.1, 3);
+                canvas.setZoom(zoomLevel);
+                zoomValue.textContent = `${Math.round(zoomLevel * 100)}%`;
+            });
+            
+            zoomOutBtn.addEventListener('click', function() {
+                zoomLevel = Math.max(zoomLevel - 0.1, 0.1);
+                canvas.setZoom(zoomLevel);
+                zoomValue.textContent = `${Math.round(zoomLevel * 100)}%`;
+            });
+            
+            zoomResetBtn.addEventListener('click', function() {
+                zoomLevel = 1;
+                canvas.setZoom(zoomLevel);
+                zoomValue.textContent = '100%';
+            });
+            
+            // Adjustment sliders
+            brightnessSlider.addEventListener('input', updateAdjustments);
+            contrastSlider.addEventListener('input', updateAdjustments);
+            saturationSlider.addEventListener('input', updateAdjustments);
+            tempSlider.addEventListener('input', updateAdjustments);
+            
+            // Filter selection
+            filterPreviews.forEach(preview => {
+                preview.addEventListener('click', function() {
+                    // Remove active class from all
+                    filterPreviews.forEach(p => p.classList.remove('active'));
+                    // Add to clicked
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    applyFilter(filter);
+                });
+            });
+            
+            // Tool selection
+            toolButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all tools
+                    toolButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add to clicked
+                    this.classList.add('active');
+                    
+                    // Set active tool
+                    const toolId = this.id;
+                    activeTool = toolId.replace('-tool', '');
+                    
+                    // Show tool-specific UI
+                    switch(activeTool) {
+                        case 'crop':
+                            // Enable crop mode
+                            canvas.selection = true;
+                            break;
+                        case 'draw':
+                            // Enable drawing mode
+                            canvas.isDrawingMode = true;
+                            canvas.freeDrawingBrush.width = 10;
+                            canvas.freeDrawingBrush.color = '#0066ff';
+                            break;
+                        case 'erase':
+                            // Enable eraser mode
+                            canvas.isDrawingMode = true;
+                            canvas.freeDrawingBrush.width = 20;
+                            canvas.freeDrawingBrush.color = 'rgba(0,0,0,0)'; // Transparent for erase effect
+                            break;
+                        default:
+                            canvas.isDrawingMode = false;
+                            canvas.selection = true;
+                    }
+                });
+            });
+            
+            // Add layer button
+            document.getElementById('add-layer-btn').addEventListener('click', function() {
+                const layerName = prompt('Enter layer name:', `Layer ${layers.length + 1}`);
+                if (layerName) {
+                    addLayer(layerName);
+                }
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+Z for undo
+                if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+                    e.preventDefault();
+                    undo();
+                }
+                
+                // Ctrl+Y or Ctrl+Shift+Z for redo
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+                    e.preventDefault();
+                    redo();
+                }
+                
+                // Plus/Minus for zoom
+                if (e.key === '+' || e.key === '=') {
+                    e.preventDefault();
+                    zoomInBtn.click();
+                }
+                
+                if (e.key === '-' || e.key === '_') {
+                    e.preventDefault();
+                    zoomOutBtn.click();
+                }
+                
+                // 0 for reset zoom
+                if (e.key === '0') {
+                    e.preventDefault();
+                    zoomResetBtn.click();
+                }
+            });
+            
+            // Initialize with sample image
+            setTimeout(() => {
+                if (!currentImage) {
+                    const sampleImage = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600&q=80';
+                    loadImage(sampleImage);
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
